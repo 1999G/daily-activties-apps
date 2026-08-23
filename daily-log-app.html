@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30 Din Log</title>
+<meta name="theme-color" content="#F3EEE4">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="30 Din Log">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3EEE4;
+    --card:#FFFFFF;
+    --card-soft:#FBF8F2;
+    --line:#EBE4D6;
+    --ink:#2A2620;
+    --muted:#9B9382;
+    --muted-2:#B9B1A0;
+    --coral:#F07A4F;
+    --coral-soft:#FDE7DC;
+    --green:#3CB878;
+    --green-soft:#E4F5EC;
+    --empty-ring:#E4DFD2;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --shadow: 0 10px 30px -14px rgba(60,50,30,0.18);
+    --shadow-soft: 0 4px 14px -8px rgba(60,50,30,0.16);
+    --flame:#F0A63C;
+    --weekend:#FAF6EE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    padding:20px 16px 60px;
+    min-height:100vh;
+  }
+  .devanagari{ font-family:'Noto Sans Devanagari','Inter',sans-serif; }
+  .wrap{ max-width:1100px; margin:0 auto; }
+
+  /* header */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .title-block{ display:flex; align-items:center; gap:14px; }
+  .ring-badge{
+    position:relative;
+    width:58px; height:58px;
+    flex-shrink:0;
+    filter:drop-shadow(0 6px 14px rgba(240,122,79,0.28));
+  }
+  .ring-badge svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .ring-badge circle.track{ fill:none; stroke:var(--coral-soft); stroke-width:5; }
+  .ring-badge circle.prog{
+    fill:none; stroke:var(--coral); stroke-width:5; stroke-linecap:round;
+    transition:stroke-dashoffset 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .ring-badge .day-num{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:18px;
+    color:var(--ink);
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:800;
+    font-size:clamp(24px, 4vw, 32px);
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:13px;
+    margin:3px 0 0;
+  }
+
+  .stats-row{
+    display:flex;
+    gap:10px;
+  }
+  .stat-pill{
+    background:var(--card);
+    border-radius:16px;
+    padding:10px 16px;
+    box-shadow:var(--shadow);
+    min-width:76px;
+    text-align:center;
+  }
+  .stat-pill .num{
+    font-family:'Fraunces', serif;
+    font-weight:800;
+    font-size:20px;
+    color:var(--coral);
+    display:block;
+  }
+  .stat-pill .lbl{
+    font-size:10px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+
+  /* toolbar */
+  .toolbar{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    margin-bottom:16px;
+  }
+  .toolbar input[type=text]{
+    background:var(--card);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:11px 14px;
+    border-radius:12px;
+    font-family:inherit;
+    font-size:13px;
+    min-width:210px;
+    box-shadow:var(--shadow);
+  }
+  .toolbar input[type=text]:focus{ outline:none; border-color:var(--coral); }
+  .toolbar button{
+    background:var(--coral);
+    color:#fff;
+    border:none;
+    padding:11px 18px;
+    border-radius:12px;
+    font-family:inherit;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+  }
+  .toolbar button:hover{ filter:brightness(1.05); }
+  .toolbar .ghost{
+    background:var(--card);
+    color:var(--muted);
+    border:1px solid var(--line);
+    box-shadow:none;
+  }
+  .toolbar .ghost:hover{ color:var(--ink); border-color:var(--muted-2); }
+  #statusMsg{ font-size:12px; color:var(--green); font-weight:600; }
+
+  /* board */
+  .board-wrap{
+    background:var(--card);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+    padding:10px 8px 16px;
+  }
+  .scroller{ overflow-x:auto; }
+  table{ border-collapse:separate; border-spacing:0; width:100%; }
+
+  thead th{
+    position:sticky; top:0;
+    background:var(--card);
+    z-index:2;
+    padding:10px 0 8px;
+  }
+  .corner{
+    position:sticky; left:0; z-index:3;
+    background:var(--card);
+    min-width:190px;
+    text-align:left;
+    padding:10px 12px;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .daycell-head{
+    width:34px; min-width:34px;
+    text-align:center;
+  }
+  .daycell-head .dow{
+    display:block; font-size:9px; color:var(--muted-2); font-weight:600;
+  }
+  .daycell-head .dom{
+    display:block; font-size:12px; font-weight:700; margin-top:2px; color:var(--ink);
+  }
+  .daycell-head.today .dom{
+    background:var(--coral); color:#fff;
+    width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin:2px auto 0;
+  }
+
+  tbody tr{ transition:background 0.15s; }
+  tbody tr:hover{ background:var(--card-soft); }
+  .rowlabel{
+    position:sticky; left:0; z-index:1;
+    background:inherit;
+    padding:10px 12px;
+    white-space:nowrap;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  tbody tr:hover .rowlabel{ background:var(--card-soft); }
+  .icon-avatar{
+    width:30px; height:30px;
+    min-width:30px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px;
+    flex-shrink:0;
+  }
+  .rowlabel .meta{ display:flex; flex-direction:column; min-width:0; }
+  .rowlabel .name{
+    font-size:13px; font-weight:600;
+    overflow:hidden; text-overflow:ellipsis; max-width:120px;
+  }
+  .rowlabel .pct{ font-size:10px; color:var(--muted); display:flex; align-items:center; gap:5px; }
+  .streak-badge{
+    display:inline-flex; align-items:center; gap:2px;
+    background:#FDF1DD; color:var(--flame);
+    border-radius:8px; padding:1px 6px;
+    font-size:10px; font-weight:700;
+  }
+  .rowlabel .del{
+    background:none; border:none; color:var(--line);
+    cursor:pointer; font-size:13px; line-height:1; padding:2px;
+    margin-left:auto;
+  }
+  .rowlabel:hover .del{ color:var(--coral); }
+
+  .cell{
+    width:34px; height:44px;
+    text-align:center;
+    cursor:pointer;
+    position:relative;
+  }
+  .cell.weekend-col{ background:var(--weekend); }
+  .cell.today-col{ background:var(--coral-soft); }
+  .checkbox{
+    width:22px; height:22px;
+    border-radius:50%;
+    border:2px solid var(--empty-ring);
+    display:inline-flex;
+    align-items:center; justify-content:center;
+    transition:all 0.16s cubic-bezier(.34,1.56,.64,1);
+  }
+  .checkbox svg{ opacity:0; transform:scale(0.4); transition:all 0.16s; }
+  .cell.done .checkbox{
+    background:var(--green);
+    border-color:var(--green);
+    animation:pop 0.28s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop{ 0%{transform:scale(0.6);} 60%{transform:scale(1.18);} 100%{transform:scale(1);} }
+  .cell.done .checkbox svg{ opacity:1; transform:scale(1); }
+  .cell:hover .checkbox{ border-color:var(--coral); }
+
+  .daycell-head.weekend-col{ color:var(--muted); }
+
+  .empty-state{
+    text-align:center; color:var(--muted); font-size:14px; padding:40px 0;
+  }
+
+  footer{
+    color:var(--muted); font-size:12px; line-height:1.6; margin-top:16px;
+  }
+
+  @media (max-width:640px){
+    .corner{ min-width:130px; }
+    .rowlabel .name{ max-width:80px; }
+    header{ align-items:center; }
+    .stats-row{ width:100%; justify-content:space-between; }
+    .stat-pill{ min-width:0; flex:1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="title-block">
+    <div class="ring-badge">
+      <svg viewBox="0 0 58 58">
+        <circle class="track" cx="29" cy="29" r="24"></circle>
+        <circle class="prog" id="ringProg" cx="29" cy="29" r="24"></circle>
+      </svg>
+      <span class="day-num" id="dayBadge">1</span>
+    </div>
+    <div>
+      <h1>30 Din Log</h1>
+      <p class="subtitle devanagari">रोज़ाना activity record — तभी tick लगेगा जब आप खुद confirm करो</p>
+    </div>
+  </div>
+  <div class="stats-row" id="statsRow"></div>
+</header>
+
+<div class="toolbar">
+  <input type="text" id="newActivityInput" placeholder="नई activity जोड़ो (जैसे: Reading)" maxlength="30">
+  <button id="addBtn">+ Add</button>
+  <button class="ghost" id="exportBtn">⬇ Backup</button>
+  <button class="ghost" id="importBtn">⬆ Restore</button>
+  <input type="file" id="importFile" accept=".json" style="display:none">
+  <button class="ghost" id="resetBtn">Reset</button>
+  <span id="statusMsg"></span>
+</div>
+
+<div class="board-wrap">
+  <div class="scroller">
+    <table id="board">
+      <thead>
+        <tr id="headRow"></tr>
+      </thead>
+      <tbody id="bodyRows"></tbody>
+    </table>
+  </div>
+  <div class="empty-state" id="emptyState" style="display:none;">कोई activity नहीं है। ऊपर से कोई add करो।</div>
+</div>
+
+<footer>
+  ● हर circle पर click = "आज ये काम हो गया" confirm करना है, बाकी अपने आप खाली रहता है। Automatic detection (sona/khana) kisi bhi app se possible nahi. Data is device ke browser me hi save hota hai.
+</footer>
+
+</div>
+
+<script>
+const DAYS = 30;
+let activities = [];
+let logData = {};
+
+const ICON_PALETTE = [
+  {emoji:'😴', bg:'#E8E2F7', fg:'#7C5CD6'},
+  {emoji:'🍽️', bg:'#FDE7DC', fg:'#F07A4F'},
+  {emoji:'💼', bg:'#DCEFFB', fg:'#3B8FCE'},
+  {emoji:'💧', bg:'#DCF3F7', fg:'#2AA6BE'},
+  {emoji:'🏋️', bg:'#FCEAD6', fg:'#D98E34'},
+  {emoji:'📚', bg:'#E4F5EC', fg:'#3CB878'},
+  {emoji:'🧘', bg:'#F6E3EE', fg:'#C2568F'},
+  {emoji:'🚶', bg:'#EAF0DC', fg:'#7C9A3C'}
+];
+
+function todayStr(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function getDateRange(){
+  const arr=[]; const now=new Date();
+  for(let i=DAYS-1;i>=0;i--){ const d=new Date(now); d.setDate(now.getDate()-i); arr.push(d); }
+  return arr;
+}
+const DOW = ['र','सो','मं','बु','गु','शु','श'];
+
+async function loadData(){
+  try{
+    const a = localStorage.getItem('dailylog_activities');
+    activities = a ? JSON.parse(a) : defaultActivities();
+  }catch(e){ activities = defaultActivities(); }
+  try{
+    const l = localStorage.getItem('dailylog_logData');
+    logData = l ? JSON.parse(l) : {};
+  }catch(e){ logData = {}; }
+  render();
+}
+function defaultActivities(){
+  return [
+    {id:'a1', name:'Sleep (नींद)', icon:0},
+    {id:'a2', name:'Food (खाना)', icon:1},
+    {id:'a3', name:'Work (काम)', icon:2}
+  ];
+}
+async function saveActivities(){ try{ localStorage.setItem('dailylog_activities', JSON.stringify(activities)); }catch(e){ setStatus('Save failed'); } }
+async function saveLog(){ try{ localStorage.setItem('dailylog_logData', JSON.stringify(logData)); }catch(e){ setStatus('Save failed'); } }
+function setStatus(msg){
+  const el=document.getElementById('statusMsg');
+  el.textContent=msg;
+  if(msg) setTimeout(()=>{ if(el.textContent===msg) el.textContent=''; }, 2000);
+}
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function checkSvg(){
+  return `<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M4 12.5L9 18L20 6" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function currentStreak(actId, dates){
+  let streak=0;
+  for(let i=dates.length-1;i>=0;i--){
+    const key = todayStr(dates[i]);
+    if(logData[actId] && logData[actId][key]) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function render(){
+  const dates = getDateRange();
+  const todayKey = todayStr(new Date());
+  document.getElementById('dayBadge').textContent = new Date().getDate();
+
+  const headRow = document.getElementById('headRow');
+  headRow.innerHTML = '<th class="corner">Activity</th>' + dates.map(d=>{
+    const key = todayStr(d); const isToday = key===todayKey;
+    const isWeekend = d.getDay()===0 || d.getDay()===6;
+    return `<th class="daycell-head ${isToday?'today':''} ${isWeekend?'weekend-col':''}">
+      <span class="dow">${DOW[d.getDay()]}</span>
+      <span class="dom">${d.getDate()}</span>
+    </th>`;
+  }).join('');
+
+  const bodyRows = document.getElementById('bodyRows');
+  document.getElementById('emptyState').style.display = activities.length ? 'none':'block';
+  document.getElementById('board').style.display = activities.length ? 'table':'none';
+
+  let totalDone=0, totalPossible=activities.length*DAYS;
+  let todayDone=0;
+
+  bodyRows.innerHTML = activities.map(act=>{
+    const icon = ICON_PALETTE[act.icon % ICON_PALETTE.length];
+    const doneCount = dates.filter(d=> logData[act.id] && logData[act.id][todayStr(d)]).length;
+    totalDone += doneCount;
+    if(logData[act.id] && logData[act.id][todayKey]) todayDone++;
+    const pct = Math.round((doneCount/DAYS)*100);
+    const streak = currentStreak(act.id, dates);
+    const streakHtml = streak>=2 ? `<span class="streak-badge">🔥${streak}</span>` : '';
+    const cells = dates.map(d=>{
+      const key = todayStr(d);
+      const done = !!(logData[act.id] && logData[act.id][key]);
+      const isToday = key===todayKey;
+      const isWeekend = d.getDay()===0 || d.getDay()===6;
+      return `<td class="cell ${done?'done':''} ${isToday?'today-col':''} ${isWeekend?'weekend-col':''}" data-act="${act.id}" data-date="${key}">
+        <span class="checkbox">${checkSvg()}</span>
+      </td>`;
+    }).join('');
+    return `<tr>
+      <td class="rowlabel">
+        <span class="icon-avatar" style="background:${icon.bg};color:${icon.fg}">${icon.emoji}</span>
+        <span class="meta">
+          <span class="name">${escapeHtml(act.name)}</span>
+          <span class="pct">${pct}% · 30 din ${streakHtml}</span>
+        </span>
+        <button class="del" data-del="${act.id}" title="Remove">✕</button>
+      </td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  const overallPct = totalPossible ? Math.round((totalDone/totalPossible)*100) : 0;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-pill"><span class="num">${todayDone}/${activities.length}</span><span class="lbl">Today</span></div>
+    <div class="stat-pill"><span class="num">${overallPct}%</span><span class="lbl">30-day</span></div>
+  `;
+
+  const ring = document.getElementById('ringProg');
+  const circumference = 2*Math.PI*24;
+  const todayFrac = activities.length ? todayDone/activities.length : 0;
+  ring.setAttribute('stroke-dasharray', circumference);
+  ring.setAttribute('stroke-dashoffset', circumference * (1-todayFrac));
+
+  document.querySelectorAll('.cell').forEach(cell=> cell.addEventListener('click', onCellClick));
+  document.querySelectorAll('[data-del]').forEach(btn=> btn.addEventListener('click', onDelete));
+}
+
+async function onCellClick(e){
+  const actId = e.currentTarget.dataset.act;
+  const date = e.currentTarget.dataset.date;
+  if(!logData[actId]) logData[actId]={};
+  logData[actId][date] = !logData[actId][date];
+  if(!logData[actId][date]) delete logData[actId][date];
+  await saveLog();
+  render();
+}
+async function onDelete(e){
+  const id = e.currentTarget.dataset.del;
+  activities = activities.filter(a=>a.id!==id);
+  delete logData[id];
+  await saveActivities();
+  await saveLog();
+  render();
+}
+
+document.getElementById('addBtn').addEventListener('click', addActivity);
+document.getElementById('newActivityInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addActivity(); });
+async function addActivity(){
+  const input = document.getElementById('newActivityInput');
+  const name = input.value.trim();
+  if(!name){ setStatus('Naam likho pehle'); return; }
+  const id = 'a'+Date.now();
+  const icon = activities.length % ICON_PALETTE.length;
+  activities.push({id, name, icon});
+  input.value='';
+  await saveActivities();
+  render();
+}
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  if(!confirm('Sara data delete ho jayega. Sure?')) return;
+  activities = defaultActivities();
+  logData = {};
+  await saveActivities();
+  await saveLog();
+  render();
+  setStatus('Reset ho gaya');
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const backup = {
+    exportedAt: new Date().toISOString(),
+    activities, logData
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = todayStr(new Date());
+  a.href = url;
+  a.download = `daily-log-backup-${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  setStatus('Backup download ho gaya');
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  document.getElementById('importFile').click();
+});
+document.getElementById('importFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev)=>{
+    try{
+      const parsed = JSON.parse(ev.target.result);
+      if(!parsed.activities || !parsed.logData) throw new Error('bad format');
+      if(!confirm('Ye backup load karne se abhi ka data replace ho jayega. Sure?')) return;
+      activities = parsed.activities;
+      logData = parsed.logData;
+      await saveActivities();
+      await saveLog();
+      render();
+      setStatus('Backup restore ho gaya');
+    }catch(err){
+      alert('Ye file valid backup nahi lagti.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+loadData();
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
